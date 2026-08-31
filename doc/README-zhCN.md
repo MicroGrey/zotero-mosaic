@@ -22,7 +22,7 @@
 
 ## 安装方法
 
-1. 从 [Releases](https://github.com/zerolfl/zotero-split-view-reader/releases) 下载最新的 `.xpi` 文件
+1. 从 [Releases](https://github.com/MicroGrey/zotero-split-view-reader/releases) 下载最新的 `.xpi` 文件
 2. 在 Zotero 中，点击 `工具` → `插件`
 3. 点击齿轮图标，选择 `Install Plugin From File...`
 4. 选择下载的 `.xpi` 文件
