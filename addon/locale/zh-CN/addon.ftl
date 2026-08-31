@@ -44,5 +44,7 @@ splitview-separate-views = 分离视图
 splitview-open-another = 更换此视图中的 PDF
 splitview-swap-pdf = 交换 PDF
 splitview-command-label = 分屏阅读器
+splitview-sync-toggle-enable = 开启同步翻页
+splitview-sync-toggle-disable = 关闭同步翻页
 splitview-select-first-pdf = 选择已打开的 PDF 或输入文字搜索
 splitview-select-second-pdf = 选择第二篇 PDF 或输入文字搜索，或按 Esc 退出

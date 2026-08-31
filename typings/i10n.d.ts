@@ -53,6 +53,8 @@ export type FluentMessageId =
   | 'splitview-set-primary'
   | 'splitview-swap-pdf'
   | 'splitview-sync-position'
+  | 'splitview-sync-toggle-disable'
+  | 'splitview-sync-toggle-enable'
   | 'startup-begin'
   | 'startup-finish'
   | 'tabpanel-lib-tab-label'

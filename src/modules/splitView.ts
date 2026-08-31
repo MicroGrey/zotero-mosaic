@@ -9,6 +9,7 @@ import {
   createSplitReaderAdapter,
   forwardReaderCustomEvent,
 } from "../utils/readerEventBridge";
+import { getToggledPrimarySide } from "../utils/syncControl";
 import {
   getSplitViewTabTitleForItems,
   type SplitTabsTitleMode,
@@ -65,6 +66,7 @@ interface SplitTabState {
   eventListeners: TrackedEventListener[];
   timeoutIds: number[];
   toolbarCloseObservers: ToolbarCloseObserver[];
+  toolbarSyncObservers: ToolbarCloseObserver[];
   // Cached viewer containers to avoid repeated DOM queries
   leftViewerContainer: Element | null;
   rightViewerContainer: Element | null;
@@ -3011,6 +3013,7 @@ export class SplitViewFactory {
       eventListeners: [],
       timeoutIds: [],
       toolbarCloseObservers: [],
+      toolbarSyncObservers: [],
       leftViewerContainer: null,
       rightViewerContainer: null,
       splitRatio: 0.5,
@@ -3347,6 +3350,7 @@ export class SplitViewFactory {
       eventListeners: [],
       timeoutIds: [],
       toolbarCloseObservers: [],
+      toolbarSyncObservers: [],
       leftViewerContainer: null,
       rightViewerContainer: null,
       splitRatio: 0.5,
@@ -4314,6 +4318,7 @@ export class SplitViewFactory {
     await this.waitForInternalReader(browser);
 
     this.installToolbarCloseButton(tabID, browser, isRight ? "right" : "left");
+    this.installToolbarSyncButton(tabID, browser, isRight ? "right" : "left");
 
     // Only hide the reader's internal sidenav on the LEFT browser
     // The RIGHT browser keeps its toggle button to control the global context pane
@@ -4433,6 +4438,182 @@ export class SplitViewFactory {
       state.toolbarCloseObservers.push({ side, observer });
     } catch (e) {
       Zotero.debug(`Split view: installToolbarCloseButton failed: ${e}`);
+    }
+  }
+
+  private static getSyncToggleLabel(enabled: boolean): string {
+    return getString(
+      enabled
+        ? "splitview-sync-toggle-disable"
+        : "splitview-sync-toggle-enable",
+    );
+  }
+
+  private static updateToolbarSyncButtons(tabID: string) {
+    const state = this.stateMap.get(tabID);
+    if (!state || state.isCleaningUp) return;
+
+    const enabled = !!state.primarySide;
+    const panes: Array<{
+      side: "left" | "right";
+      browser: XULBrowserElement;
+    }> = [
+      { side: "left", browser: state.leftBrowser },
+      { side: "right", browser: state.rightBrowser },
+    ];
+
+    for (const { side, browser } of panes) {
+      try {
+        const win = browser.contentWindow;
+        const wrappedWin = win && ((win as any).wrappedJSObject || win);
+        const button = wrappedWin?.document?.getElementById(
+          `split-view-sync-${side}`,
+        );
+        if (!button) continue;
+
+        const label = this.getSyncToggleLabel(enabled);
+        button.setAttribute("title", label);
+        button.setAttribute("aria-label", label);
+        button.setAttribute("aria-pressed", String(enabled));
+        button.classList.toggle("active", enabled);
+        button.classList.toggle("primary", state.primarySide === side);
+      } catch {
+        // Ignore panes that are being replaced or unloaded
+      }
+    }
+  }
+
+  /** Add a synchronized-navigation toggle to each embedded reader toolbar. */
+  private static installToolbarSyncButton(
+    tabID: string,
+    browser: XULBrowserElement,
+    side: "left" | "right",
+  ) {
+    const state = this.stateMap.get(tabID);
+    if (!state || state.isCleaningUp || !this.isBrowserAlive(browser)) return;
+
+    try {
+      state.toolbarSyncObservers = state.toolbarSyncObservers.filter(
+        (entry) => {
+          if (entry.side !== side) return true;
+          try {
+            entry.observer.disconnect();
+          } catch {
+            // Ignore observers from an already-unloaded browser
+          }
+          return false;
+        },
+      );
+
+      const win = browser.contentWindow;
+      if (!win) return;
+      const wrappedWin = (win as any).wrappedJSObject || win;
+      const doc = wrappedWin.document as Document | undefined;
+      if (!doc) return;
+
+      const buttonID = `split-view-sync-${side}`;
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      const self = this;
+
+      const updateButton = (button: Element) => {
+        const currentState = self.stateMap.get(tabID);
+        if (!currentState || currentState.isCleaningUp) return;
+        const enabled = !!currentState.primarySide;
+        const label = self.getSyncToggleLabel(enabled);
+        button.setAttribute("title", label);
+        button.setAttribute("aria-label", label);
+        button.setAttribute("aria-pressed", String(enabled));
+        button.classList.toggle("active", enabled);
+        button.classList.toggle("primary", currentState.primarySide === side);
+      };
+
+      const addButton = () => {
+        const currentState = self.stateMap.get(tabID);
+        if (!currentState || currentState.isCleaningUp) return;
+
+        const existing = doc.getElementById(buttonID);
+        if (existing) {
+          updateButton(existing);
+          return;
+        }
+
+        const findButton = doc.querySelector(
+          ".toolbar .end .toolbar-button.find",
+        );
+        if (!findButton?.parentNode) return;
+
+        const button = doc.createElement("button");
+        button.id = buttonID;
+        button.className = "toolbar-button split-view-sync-button";
+        button.setAttribute("type", "button");
+        button.setAttribute("tabindex", "-1");
+        button.innerHTML = `<img class="split-view-sync-icon" src="${this.getIconURI(
+          "sync_24dp.svg",
+        )}" aria-hidden="true" />`;
+
+        button.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        });
+        button.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const latestState = self.stateMap.get(tabID);
+          if (!latestState || latestState.isCleaningUp) return;
+          self.setPrimarySide(
+            tabID,
+            getToggledPrimarySide(latestState.primarySide, side),
+          );
+        });
+
+        findButton.after(button);
+        updateButton(button);
+      };
+
+      const injectStyle = () => {
+        if (doc.getElementById("split-view-sync-button-style")) return;
+        const style = doc.createElement("style");
+        style.id = "split-view-sync-button-style";
+        style.textContent = `
+          .toolbar-button.split-view-sync-button {
+            flex: 0 0 28px;
+            color: var(--fill-secondary);
+          }
+
+          .toolbar-button.split-view-sync-button.active {
+            color: var(--accent-blue, #2f80ed);
+            background-color: var(--fill-quarternary, rgba(0, 0, 0, 0.1));
+          }
+
+          .toolbar-button.split-view-sync-button.primary {
+            color: var(--accent-blue, #2f80ed);
+          }
+
+          .toolbar-button.split-view-sync-button .split-view-sync-icon {
+            width: 16px;
+            height: 16px;
+            display: block;
+            pointer-events: none;
+            -moz-context-properties: fill;
+            fill: currentColor;
+          }
+        `;
+        doc.head?.appendChild(style);
+      };
+
+      injectStyle();
+      addButton();
+
+      const observer = new win.MutationObserver(() => addButton());
+      const observerTarget =
+        doc.getElementById("reader-ui") || doc.documentElement;
+      observer.observe(observerTarget, {
+        childList: true,
+        subtree: true,
+      });
+      state.toolbarSyncObservers.push({ side, observer });
+    } catch (e) {
+      Zotero.debug(`Split view: installToolbarSyncButton failed: ${e}`);
     }
   }
 
@@ -5425,8 +5606,7 @@ export class SplitViewFactory {
   ) {
     try {
       const contextPane = (Zotero.getMainWindow() as any).ZoteroContextPane;
-      const editorInstance =
-        contextPane?.activeEditor?.getCurrentInstance?.();
+      const editorInstance = contextPane?.activeEditor?.getCurrentInstance?.();
       if (!editorInstance) return;
 
       const prepared = annotations.map((annotation) => ({
@@ -5842,6 +6022,7 @@ export class SplitViewFactory {
     const eventListeners = [...state.eventListeners];
     const timeoutIds = [...state.timeoutIds];
     const toolbarCloseObservers = [...state.toolbarCloseObservers];
+    const toolbarSyncObservers = [...state.toolbarSyncObservers];
     const sidebarToggleTimers = [...state.sidebarToggleTimers];
     const resizeTimerId = state.resizeTimerId;
     const annotationNotifierID = state.annotationNotifierID;
@@ -5852,6 +6033,7 @@ export class SplitViewFactory {
     state.eventListeners = [];
     state.timeoutIds = [];
     state.toolbarCloseObservers = [];
+    state.toolbarSyncObservers = [];
     state.sidebarToggleTimers = [];
     state.leftViewerContainer = null;
     state.rightViewerContainer = null;
@@ -5906,6 +6088,17 @@ export class SplitViewFactory {
       } catch (e) {
         Zotero.debug(
           `Split view: cleanup ${tabID} - toolbar observer disconnect failed: ${e}`,
+        );
+      }
+    }
+
+    // Disconnect synchronized-navigation button observers
+    for (const { observer } of toolbarSyncObservers) {
+      try {
+        observer.disconnect();
+      } catch (e) {
+        Zotero.debug(
+          `Split view: cleanup ${tabID} - sync toolbar observer disconnect failed: ${e}`,
         );
       }
     }
@@ -6221,11 +6414,7 @@ export class SplitViewFactory {
         const targetPage = this.getPageGeometry(secondaryContainer, pageIndex);
         const newTop =
           sourcePage && targetPage
-            ? calculatePageAnchoredScrollTop(
-                primaryTop,
-                sourcePage,
-                targetPage,
-              )
+            ? calculatePageAnchoredScrollTop(primaryTop, sourcePage, targetPage)
             : Math.max(0, secondaryContainer.scrollTop + deltaTop);
         const newLeft = Math.max(0, secondaryContainer.scrollLeft + deltaLeft);
         secondaryContainer.scrollTo(newLeft, newTop);
@@ -6417,6 +6606,8 @@ export class SplitViewFactory {
     } catch (e) {
       Zotero.debug(`Split view: updateScrollbarColors error: ${e}`);
     }
+
+    this.updateToolbarSyncButtons(tabID);
   }
 
   /**

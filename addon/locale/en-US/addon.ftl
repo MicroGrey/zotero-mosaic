@@ -44,5 +44,7 @@ splitview-separate-views = Separate Views
 splitview-open-another = Change PDF in This View
 splitview-swap-pdf = Swap PDFs
 splitview-command-label = Split View Reader
+splitview-sync-toggle-enable = Enable synchronized page navigation
+splitview-sync-toggle-disable = Disable synchronized page navigation
 splitview-select-first-pdf = Select open PDF or type to search
 splitview-select-second-pdf = Select second PDF or type to search, or Esc to exit
