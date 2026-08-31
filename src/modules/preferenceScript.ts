@@ -69,6 +69,14 @@ function bindPrefEvents() {
   if (!addon.data.prefs?.window) return;
   const doc = addon.data.prefs.window.document;
 
+  const defaultSyncCheckbox = doc.querySelector(
+    `#zotero-prefpane-${config.addonRef}-default-sync`,
+  ) as HTMLInputElement | null;
+  defaultSyncCheckbox?.addEventListener("command", (e: Event) => {
+    const target = e.target as HTMLInputElement;
+    setPref("defaultSyncEnabled", target.checked);
+  });
+
   // Checkbox: Follow mouse focus to switch primary window
   const followFocusCheckbox = doc.querySelector(
     `#zotero-prefpane-${config.addonRef}-follow-focus`,

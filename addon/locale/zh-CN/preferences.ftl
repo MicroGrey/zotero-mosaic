@@ -1,5 +1,8 @@
 pref-title = Split-View Reader
 pref-section-basic = 基础设置
+pref-default-sync =
+    .label = 新建分屏时默认开启同步翻页
+pref-default-sync-desc = 仅应用于新建的分屏视图；已有分屏标签页保留各自已保存的同步状态。
 pref-follow-focus =
     .label = 跟随鼠标焦点切换主视图
 pref-follow-focus-desc = 启用后，点击非主视图会将当前主视图切换过去。若当前没有主视图，焦点变化不会重新启用同步，需手动设定主视图。

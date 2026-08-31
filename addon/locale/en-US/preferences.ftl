@@ -1,5 +1,8 @@
 pref-title = Split-View Reader
 pref-section-basic = Basic Settings
+pref-default-sync =
+    .label = Enable synchronized page navigation by default
+pref-default-sync-desc = Applies to newly created split views. Existing split tabs keep their saved synchronization state.
 pref-follow-focus =
     .label = Follow mouse focus to switch primary view
 pref-follow-focus-desc = When enabled, clicking a non-primary view switches the current primary view to it. If no primary view is set, focus changes do not re-enable sync until you set one manually.

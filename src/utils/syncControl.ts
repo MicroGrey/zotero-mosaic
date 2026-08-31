@@ -10,3 +10,9 @@ export function getToggledPrimarySide(
 ): SplitSide | null {
   return currentPrimarySide ? null : clickedSide;
 }
+
+export function getDefaultPrimarySide(
+  defaultSyncEnabled: boolean,
+): SplitSide | null {
+  return defaultSyncEnabled ? "left" : null;
+}

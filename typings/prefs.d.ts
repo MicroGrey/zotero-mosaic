@@ -8,6 +8,7 @@ declare namespace _ZoteroTypes {
   interface Prefs {
     PluginPrefsMap: {
       "followFocusPrimary": boolean;
+      "defaultSyncEnabled": boolean;
       "splitTabsTitle": string;
       "primaryScrollbarR": number;
       "primaryScrollbarG": number;

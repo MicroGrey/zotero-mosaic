@@ -9,7 +9,10 @@ import {
   createSplitReaderAdapter,
   forwardReaderCustomEvent,
 } from "../utils/readerEventBridge";
-import { getToggledPrimarySide } from "../utils/syncControl";
+import {
+  getDefaultPrimarySide,
+  getToggledPrimarySide,
+} from "../utils/syncControl";
 import {
   getSplitViewTabTitleForItems,
   type SplitTabsTitleMode,
@@ -859,7 +862,7 @@ export class SplitViewFactory {
   }
 
   private static getDefaultPrimarySide(): "left" | "right" | null {
-    return "left";
+    return getDefaultPrimarySide(getPref("defaultSyncEnabled"));
   }
 
   private static getPrimaryMenuConfig(

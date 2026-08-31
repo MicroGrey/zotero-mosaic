@@ -14,6 +14,8 @@ export type FluentMessageId =
   | 'menuitem-submenulabel'
   | 'menupopup-label'
   | 'pref-about-desc'
+  | 'pref-default-sync'
+  | 'pref-default-sync-desc'
   | 'pref-follow-focus'
   | 'pref-follow-focus-desc'
   | 'pref-scrollbar-color'
