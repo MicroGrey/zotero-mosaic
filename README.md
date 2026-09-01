@@ -16,8 +16,10 @@
 ## Features
 
 - **Split-View Mode**: View the same or different PDFs side by side in a single Zotero tab
-- **Synchronized Scroll/Zoom**: When a primary view is set, the other pane follows it during scrolling and zooming via toolbar buttons or the mouse wheel
-- **Independent Navigation**: Clear the primary view to turn sync off and navigate both panes independently
+- **Reader Toolbar Sync Toggle**: Turn synchronized page navigation on or off directly from either reader pane
+- **Page-Aware Alignment**: Keep corresponding pages aligned even when the two PDFs use different page sizes or margins
+- **Independent Navigation by Default**: New split views start with synchronization disabled unless you change the default in settings
+- **Reader Interoperability**: Continue using Zotero annotations, translation plugins, and other reader integrations in both panes
 - **Seamless Integration**: Works naturally within Zotero's reader interface
 
 ## Installation
@@ -37,6 +39,15 @@ Press `Shift + P` to open Zotero's command palette, then select **Split View Rea
   <img src="doc/command-example.png" width="650" alt="Command Palette" />
 </p>
 
+### Synchronized Page Navigation
+
+Each reader toolbar contains a synchronized-navigation button:
+
+- When synchronization is **off**, click the button in either pane to enable it and make that pane the primary view.
+- When synchronization is **on**, click either pane's button to disable it and navigate the two PDFs independently.
+- The highlighted primary-view scrollbar shows which pane currently controls synchronized navigation.
+- Scroll synchronization uses the visible page and its relative position, reducing drift between PDFs with different paper dimensions.
+
 ### Right-Click Context Menu
 
 Right-click in either pane to access these options in an open split-view reader tab:
@@ -53,15 +64,17 @@ Right-click in either pane to access these options in an open split-view reader 
 Some notes:
 
 - Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
-- Action sync is active only while a primary view exists. Use **Unset Primary View** from the right-click menu to turn sync off.
+- Action sync is active only while a primary view exists. Use the toolbar toggle or **Unset Primary View** from the right-click menu to turn sync off.
 
 ### Settings
 
 Go to `Edit` → `Settings` → Click Split-View Reader to configure:
 
+- **Enable synchronized page navigation by default**: Choose whether newly created split views start synchronized. This option is disabled by default; existing split tabs keep their saved state.
 - **Follow mouse focus to switch primary view**: When enabled, focus changes can move the primary view between panes that already have an active primary view.
-  > If no primary view is set, focus changes do not recreate one; use **Set as Primary View** to enable sync again.
+  > If no primary view is set, focus changes do not recreate one; use the toolbar toggle or **Set as Primary View** to enable sync again.
 - **Show Split Tabs as**: Choose how split-view tab titles are displayed without affecting normal Zotero tabs.
+- **Primary view scrollbar color**: Customize the RGB highlight used to identify the controlling pane.
 
 <p align="center">
   <img src="doc/svreader-setting.png" width="700" alt="Settings" />
