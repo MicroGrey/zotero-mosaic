@@ -1,68 +1,53 @@
 # Zotero Mosaic
 
-**A draggable, two-group PDF reading workspace for Zotero.**
+**A two-group PDF reading workspace for Zotero.**
 
-Compare papers, keep supplementary material beside the main text, or read a paper
-alongside a PDF research memo without switching windows.
+Compare papers, supplementary material, and PDF notes in one window. Mosaic uses Zotero's native tab bars with draggable groups, horizontal or vertical layouts, and optional scroll following.
 
-[Download](https://github.com/MicroGrey/zotero-mosaic/releases/latest) ·
-[Report an issue](https://github.com/MicroGrey/zotero-mosaic/issues) ·
-[简体中文](../README.md)
+[Download](https://github.com/MicroGrey/zotero-mosaic/releases/latest) · [Report an issue](https://github.com/MicroGrey/zotero-mosaic/issues) · [简体中文](../README.md)
 
-## Native reader groups
+## Features
 
-- Drag a PDF tab to a left, right, top, or bottom edge to split the workspace.
-- Each group has a native Zotero tab bar with its own selection and close controls.
-- Reorder tabs or move them between groups. Newly opened PDFs join the active group.
-- A group with a single tab is still draggable. Drop it on another group's tab bar
-  or central reading area to merge; drop it at an outer edge to reposition it.
-- Resize with the divider. Tab bars follow the geometry of their reading areas.
-- Click the divider to swap groups or leave the layout without closing PDFs.
-- Existing reader instances retain their page, zoom, and annotation state when moved.
-- Scroll following is off by default. Enable it from either reader toolbar to make
-  that side the source; click again to disable it. Positions are mapped by page and
-  relative offset rather than by a single absolute scroll distance.
+- **Two reader groups:** independently select, reorder, and close tabs in side-by-side or stacked panes.
+- **Drag to arrange:** move PDF tabs to reading-area edges to split, or into another group to move or merge. Single-tab groups are draggable too.
+- **Aligned tab bars:** tab bars follow their reading areas as the divider moves.
+- **Preserved reading state:** moving existing tabs retains their page, zoom, and annotation state.
+- **Optional scroll following:** disabled by default; enable it from either toolbar to use that pane as the source for page-relative navigation.
+- **Native readers:** keep Zotero's reader and tab components. Toolbar controls scroll horizontally in narrow panes.
 
-Dragging the only open PDF to an edge opens a second reader for that attachment.
-Moving tabs between existing groups does not duplicate library items. Escape cancels
-an active drag.
+## Installation
 
-## Install and upgrade
-
-1. Download the XPI from [Releases](https://github.com/MicroGrey/zotero-mosaic/releases/latest).
+1. Download `zotero-mosaic.xpi` from [Releases](https://github.com/MicroGrey/zotero-mosaic/releases/latest).
 2. Open **Tools → Plugins** in Zotero.
-3. Use the gear menu's **Install Plugin From File…** action.
-4. Confirm the name **Zotero Mosaic** and the release version in the plugin manager.
+3. Choose **Install Plugin From File…** from the gear menu.
+4. Select the XPI and confirm the installed name is **Zotero Mosaic**.
 
-Do not replace XPI files directly inside a Zotero profile. Mosaic retains the legacy
-plugin ID and preference namespace for in-place upgrades. Its homepage and update
-feed point to this independent repository.
+Mosaic retains the existing plugin ID and preferences when upgrading from Split-View Reader. Uninstalling the old version is not required.
 
-## Scope and compatibility
+## Usage
 
-Mosaic currently supports two PDF reader groups, not an arbitrary nested grid.
-Group layouts are local to the current window/session and are not persisted across
-restarts; Zotero still manages PDF reading state. EPUB and webpage snapshots are
-outside the scope of native grouping. Toolbar controls scroll horizontally when a
-pane is too narrow. Native readers preserve existing integration points, but
-compatibility with every third-party plugin combination is not guaranteed.
+| Action                         | Method                                                               |
+| ------------------------------ | -------------------------------------------------------------------- |
+| Create a split                 | Drag a PDF tab to a left, right, top, or bottom edge                 |
+| Reorder tabs                   | Drag within a tab bar                                                |
+| Move a tab between groups      | Drop it on the other group's tab bar                                 |
+| Merge groups                   | Drop a group's last tab on the other tab bar or central reading area |
+| Reposition a single-tab group  | Drop its tab at an outer reading-area edge                           |
+| Resize panes                   | Drag the divider                                                     |
+| Swap groups or exit the layout | Click the divider and choose a menu item                             |
+| Toggle scroll following        | Click the follow button in either reader toolbar                     |
+| Cancel a drag                  | Press Escape                                                         |
 
-The manifest targets Zotero 8–10. Hardware-input validation for this release was
-performed on macOS with Zotero 10; other platforms and older versions have not
-received equivalent manual coverage.
+Dragging the only open PDF to an edge opens a second reader for the same attachment without duplicating the library item.
 
-The older single-tab split reader remains available. With Style installed, its
-Shift+P palette can find `Mosaic`, `分屏`, or `Split View Reader`. This legacy command
-is not required for drag-to-group workflows.
+## Compatibility and limitations
 
-## Version 1.6.13
+- The manifest supports Zotero 8–10. Manual interaction testing has been performed on macOS with Zotero 10.
+- Currently limited to two PDF groups. Nested grids, EPUB, and webpage-snapshot grouping are not supported.
+- Group layouts are not restored after restarting; Zotero still stores PDF reading state.
+- Compatibility with third-party reader plugins depends on their implementation.
 
-Real input traces identified a stale `held` state that discarded fresh mouse presses
-and let Zotero's horizontal tab dragging take over. Mouse/trackpad input now follows
-one mouse-event path, with an event surface covering PDF iframes until release.
-The fix was checked against live input and followed by automated regression tests.
-See the [diagnosis](drag-input-diagnosis.md). Private traces and temporary runtime
-instrumentation are not shipped.
+The legacy single-tab split reader is also available. With Style installed, search its Shift+P palette for `Mosaic`, `分屏`, or `Split View Reader`.
 
 ## Development
 
@@ -73,11 +58,8 @@ npm run lint:check
 npm test -- --exit-on-finish --no-watch
 ```
 
-Builds are written to `.scaffold/build/`. Tests require Zotero and use an isolated
-profile. Set `ZOTERO_PLUGIN_ZOTERO_BIN_PATH` when the binary is not auto-detected.
-`SVR_TEST_XPI` accepts an absolute XPI path for a real AddonManager installation in
-the test profile. `SVR_TEST_STYLE_XPI` optionally enables Style integration tests.
+Builds are written to `.scaffold/build/`. Tests require Zotero and run in an isolated profile. See the [development guide](DEVELOPMENT.md) for environment variables and packaged-install testing.
 
-Maintained by **MicroGrey**. Independently hosted with the existing Git history
-preserved. Licensed under [AGPL-3.0-or-later](../LICENSE); see [NOTICE](../NOTICE.md)
-for source and copyright information.
+## License
+
+Maintained by **MicroGrey**. Licensed under [AGPL-3.0-or-later](../LICENSE). See [NOTICE](../NOTICE.md) for source and copyright information.
