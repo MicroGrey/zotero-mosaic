@@ -1,81 +1,84 @@
-# <img src="addon/content/icons/svreader.svg" height="32" align="center" /> Split-View Reader
+# Zotero Mosaic
 
-[![zotero target version](https://img.shields.io/badge/Zotero-8--10-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
-[![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
+**把 Zotero 阅读器变成可拖动、可组合的双栏工作区。**
 
-[English](README.md) | [简体中文](doc/README-zhCN.md)
+Mosaic 为 Zotero 提供类似 VS Code 的阅读标签组。对照两篇论文、同时查看正文与补充材料，或把论文和阅读笔记并排放置，都不必来回切换窗口。
 
----
+[下载安装](https://github.com/MicroGrey/zotero-mosaic/releases/latest) · [反馈问题](https://github.com/MicroGrey/zotero-mosaic/issues) · [English](doc/README-en.md)
 
-**Split-View Reader** is a plugin for [Zotero 8-10](https://www.zotero.org/) that enables split-view reading same or different PDFs with optional primary-view action sync.
+## 不是复制两份画面，而是两个阅读组
 
-<p align="center">
-  <img src="doc/example.png" width="1500" alt="Example" />
-</p>
+- **原生标签栏**：沿用 Zotero 的标签组件、图标和关闭按钮。每个阅读标签只属于一个组，不再出现上下重复的标签栏。
+- **拖动分屏**：把 PDF 标签拖到阅读区的左、右、上、下边缘，看到预览后松手。
+- **独立管理**：两个组分别切换、关闭、排序；新打开的 PDF 加入当前活动组。
+- **移动与合并**：拖到另一组的标签栏可以移动或合并。单标签组也能拖动，空组自动收起。
+- **随布局对齐**：拖动分隔线调整大小，标签栏随所属阅读区移动。上下布局的下组标签栏位于下阅读区顶部。
+- **保留真实阅读器**：移动已有标签不重新打开 PDF，保留该阅读器的页面、缩放和注释状态。
+- **可选滚动跟随**：默认关闭。点击某一侧工具栏的跟随按钮，以该侧为主同步页面及页内位置；再点即可关闭。
 
-## Features
+## 常见操作
 
-- **Split-View Mode**: View the same or different PDFs side by side in a single Zotero tab
-- **Reader Toolbar Sync Toggle**: Turn synchronized page navigation on or off directly from either reader pane
-- **Page-Aware Alignment**: Keep corresponding pages aligned even when the two PDFs use different page sizes or margins
-- **Independent Navigation by Default**: New split views start with synchronization disabled unless you change the default in settings
-- **Reader Interoperability**: Continue using Zotero annotations, translation plugins, and other reader integrations in both panes
-- **Seamless Integration**: Works naturally within Zotero's reader interface
+| 想做什么           | 怎么操作                                         |
+| ------------------ | ------------------------------------------------ |
+| 对照两篇 PDF       | 将一个顶部标签拖到阅读区边缘                     |
+| 改成上下阅读       | 将单标签组拖到阅读区上边缘或下边缘               |
+| 交换单标签组的位置 | 将该标签拖到另一侧的外边缘                       |
+| 合并两个组         | 将一个组的最后一个标签拖到另一组标签栏或正文中央 |
+| 调整两侧大小       | 拖动中间分隔线                                   |
+| 交换整组、退出分组 | 点击分隔线，选择对应菜单项                       |
+| 开启滚动跟随       | 点击希望作为主视图的那一侧工具栏跟随按钮         |
+| 取消正在进行的拖动 | 按 Escape                                        |
 
-## Installation
+只有一个 PDF 标签时，拖到边缘会打开该附件的第二个阅读视图。已有两个组时，移动其中的标签不会因此复制附件或增加文库条目。
 
-1. Download the latest `.xpi` file from [Releases](https://github.com/MicroGrey/zotero-split-view-reader/releases)
-2. In Zotero, go to `Tools` → `Plugins`
-3. Click the gear icon and select `Install Plugin From File...`
-4. Select the downloaded `.xpi` file
+## 安装与升级
 
-## Usage
+1. 从 [Releases](https://github.com/MicroGrey/zotero-mosaic/releases/latest) 下载 `.xpi`。
+2. 在 Zotero 中打开 **工具 → 插件**。
+3. 点击齿轮，选择 **Install Plugin From File… / 从文件安装插件**。
+4. 选择安装包，完成后确认插件管理器显示 **Zotero Mosaic** 和对应版本。
 
-### Quick Start with Command Palette
+**请通过插件管理器安装，不要直接覆盖 profile 中的 XPI 文件。**
 
-Press `Shift + P` to open Zotero's command palette, then select **Split View Reader** to start split-view mode.
+Mosaic 沿用旧 Split-View Reader 的插件 ID 和设置键，因此可以直接升级旧安装，不会创建第二个同类插件。主页及后续更新地址指向本独立仓库。
 
-<p align="center">
-  <img src="doc/command-example.png" width="650" alt="Command Palette" />
-</p>
+## 当前范围
 
-### Synchronized Page Navigation
+- 当前是**两个阅读组**，不是任意数量的嵌套网格。
+- 主要支持 PDF；EPUB、网页快照不属于本次分组功能的支持范围。
+- 分组布局只存在于当前窗口和会话，不承诺重启后恢复组结构；PDF 阅读状态仍由 Zotero 保存。
+- 保留原生阅读器有利于注释和其他阅读插件继续工作，但第三方插件组合仍可能存在兼容性差异。
+- 窄阅读区内的工具栏可横向滚动，避免按钮和页码互相覆盖。
+- 安装清单声明兼容 Zotero 8–10；本次真实拖动验收环境为 **macOS + Zotero 10**。其他平台与旧版 Zotero 尚未完成同等覆盖的手动验收。
 
-Each reader toolbar contains a synchronized-navigation button:
+旧版的单标签内分屏入口也暂时保留。安装了 Style 时，可在其 `Shift+P` 面板搜索 `Mosaic`、`分屏` 或 `Split View Reader`；这不是启动新标签组所必需的步骤。
 
-- When synchronization is **off**, click the button in either pane to enable it and make that pane the primary view.
-- When synchronization is **on**, click either pane's button to disable it and navigate the two PDFs independently.
-- The highlighted primary-view scrollbar shows which pane currently controls synchronized navigation.
-- Scroll synchronization uses the visible page and its relative position, reducing drift between PDFs with different paper dimensions.
+## 1.6.13：解决真实鼠标拖动冲突
 
-### Right-Click Context Menu
+这次修复来自真实输入日志，而不是只靠合成事件：
 
-Right-click in either pane to access these options in an open split-view reader tab:
+- 修复旧 `held` 状态使新的鼠标按下直接返回、进而落回 Zotero 横向排序的问题。
+- 鼠标和触控板手势使用一致的鼠标事件路径，避免与 pointer 状态混用。
+- 拖过 PDF iframe 时保持事件接收，在松手时重新识别真正的落点。
+- 补充连续移动、单标签组、合并、空组清理和标签栏位置回归检查。
 
-| Option                                       | Description                                                  |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| **Swap PDFs**                                | Swap the PDFs between left and right panes                   |
-| **Separate Views**                           | Restore the split readers as regular Zotero tabs             |
-| **Close This View**                          | Close the right-clicked pane                                 |
-| **Set as Primary View / Unset Primary View** | Set or clear primary control for the right-clicked pane      |
-| **Change PDF in This View**                  | Replace the PDF in the right-clicked pane                    |
-| **Match This View to Left/Right View**       | Sync the right-clicked pane's position and zoom to the other |
+详见 [诊断记录](doc/drag-input-diagnosis.md)。临时事件采集器与个人诊断日志不包含在发行包中。
 
-Some notes:
+## 开发
 
-- Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
-- Action sync is active only while a primary view exists. Use the toolbar toggle or **Unset Primary View** from the right-click menu to turn sync off.
+```bash
+npm ci
+npm run build
+npm run lint:check
+npm test -- --exit-on-finish --no-watch
+```
 
-### Settings
+构建产物位于 `.scaffold/build/`。测试需要本机 Zotero；可通过 `ZOTERO_PLUGIN_ZOTERO_BIN_PATH` 指定可执行文件。测试使用独立配置，不应针对日常文库运行。
 
-Go to `Edit` → `Settings` → Click Split-View Reader to configure:
+`SVR_TEST_XPI` 可指定绝对路径的安装包，在独立配置中通过 AddonManager 正式安装后执行测试。`SVR_TEST_STYLE_XPI` 可选，用于运行与已安装 Style 插件的兼容性测试。
 
-- **Enable synchronized page navigation by default**: Choose whether newly created split views start synchronized. This option is disabled by default; existing split tabs keep their saved state.
-- **Follow mouse focus to switch primary view**: When enabled, focus changes can move the primary view between panes that already have an active primary view.
-  > If no primary view is set, focus changes do not recreate one; use the toolbar toggle or **Set as Primary View** to enable sync again.
-- **Show Split Tabs as**: Choose how split-view tab titles are displayed without affecting normal Zotero tabs.
-- **Primary view scrollbar color**: Customize the RGB highlight used to identify the controlling pane.
+## 项目信息
 
-<p align="center">
-  <img src="doc/svreader-setting.png" width="700" alt="Settings" />
-</p>
+维护者：**MicroGrey**。这是独立托管、保留完整 Git 历史的项目。
+
+许可证：[AGPL-3.0-or-later](LICENSE)。继承代码与依赖的来源、版权说明见 [NOTICE](NOTICE.md)。
