@@ -7,6 +7,10 @@ import {
 } from "./modules/examples";
 import { SplitViewFactory } from "./modules/splitView";
 import { initLocale } from "./utils/locale";
+import {
+  installNativeGroups,
+  removeNativeGroups,
+} from "./modules/nativeGroups";
 import { registerPrefsScripts } from "./modules/preferenceScript";
 import { createZToolkit } from "./utils/ztoolkit";
 
@@ -18,6 +22,7 @@ async function onStartup() {
   ]);
 
   initLocale();
+  Zotero.getMainWindows().forEach(installNativeGroups);
 
   SplitViewFactory.registerContextMenu();
   SplitViewFactory.registerSessionRestore();
@@ -48,6 +53,7 @@ async function onStartup() {
 }
 
 async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
+  installNativeGroups(win);
   // Create ztoolkit for every window
   addon.data.ztoolkit = createZToolkit();
 
@@ -57,6 +63,7 @@ async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
 }
 
 async function onMainWindowUnload(win: Window): Promise<void> {
+  removeNativeGroups(win);
   // Clean up split-view resources when the main window is unloaded.
   // This prevents keeping references to DOM nodes and windows that
   // become "dead objects" after Zotero is closed and reopened.
@@ -68,6 +75,7 @@ async function onMainWindowUnload(win: Window): Promise<void> {
 }
 
 function onShutdown(): void {
+  removeNativeGroups();
   SplitViewFactory.unregisterAll();
   ztoolkit.unregisterAll();
   addon.data.dialog?.window?.close();
