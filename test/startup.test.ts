@@ -1,6 +1,8 @@
 import { assert } from "chai";
 import { config } from "../package.json";
 
+// Install the packed build before every suite, not only the startup suite.
+// eslint-disable-next-line mocha/no-top-level-hooks
 before(async function () {
   const path = Components.classes["@mozilla.org/process/environment;1"]
     .getService(Components.interfaces.nsIEnvironment)

@@ -1,8 +1,8 @@
 import { assert } from "chai";
 import { ReaderGroups } from "../src/utils/readerGroups";
 
-describe("native reader groups", () => {
-  it("splits either way, orders tabs, moves tabs and swaps intact groups", () => {
+describe("native reader groups", function () {
+  it("splits either way, orders tabs, moves tabs and swaps intact groups", function () {
     const m = new ReaderGroups();
     assert.isFalse(m.start("a", "a", false, false));
     m.start("a", "b", true, true);

@@ -183,9 +183,8 @@ export function installNativeGroups(win: Window) {
     }
     const r = doc.getElementById(model.active[0])?.getBoundingClientRect();
     if (!r) return;
-    model.vertical
-      ? rect(divider, r.left, r.bottom, r.width, 5)
-      : rect(divider, r.right, r.top, 5, r.height);
+    if (model.vertical) rect(divider, r.left, r.bottom, r.width, 5);
+    else rect(divider, r.right, r.top, 5, r.height);
     divider.style.display = "block";
     divider.style.cursor = model.vertical ? "ns-resize" : "ew-resize";
   }
