@@ -1005,6 +1005,8 @@ export class SplitViewFactory {
 
     let isDragging = false;
     let startX = 0;
+    let startY = 0;
+    let moved = false;
     let startRatio = 0;
     let overlay: HTMLElement | null = null;
     let rafPending = false;
@@ -1012,6 +1014,18 @@ export class SplitViewFactory {
 
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const self = this;
+
+    const popup = win.document.createXULElement("menupopup");
+    const swap = win.document.createXULElement("menuitem");
+    swap.setAttribute("label", getString("splitview-swap-panes"));
+    popup.appendChild(swap);
+    state.leftPopupset.appendChild(popup);
+    const layout = (mainHbox as XULElement & ElementCSSInlineStyle).style;
+    swap.addEventListener("command", () => {
+      // Change visual order only: both live readers retain all their state.
+      layout.flexDirection =
+        layout.flexDirection === "row-reverse" ? "row" : "row-reverse";
+    });
 
     const removeOverlay = () => {
       isDragging = false;
@@ -1109,8 +1123,11 @@ export class SplitViewFactory {
     };
 
     const onMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0) return;
       isDragging = true;
       startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
       // Store the starting ratio for Escape key restoration
       const s = self.stateMap.get(tabID);
       startRatio = s?.splitRatio ?? 0.5;
@@ -1129,9 +1146,7 @@ export class SplitViewFactory {
       const resizerRect = resizer.getBoundingClientRect();
       if (resizerRect.width === 0 || resizerRect.height === 0) return;
 
-      const leftBrowserRect = leftBrowser.getBoundingClientRect();
-
-      const edgeX = leftBrowserRect.right;
+      const edgeX = resizerRect.left + resizerRect.width / 2;
       const isNearEdge =
         Math.abs(e.clientX - edgeX) <= 15 &&
         e.clientY >= resizerRect.top &&
@@ -1145,6 +1160,9 @@ export class SplitViewFactory {
     const onMouseMove = (e: MouseEvent) => {
       const s = self.stateMap.get(tabID);
       if (!isDragging || !s) return;
+      if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < 4)
+        return;
+      moved = true;
       if (rafPending) return;
 
       rafPending = true;
@@ -1174,18 +1192,30 @@ export class SplitViewFactory {
         percent = Math.max(minPercent, Math.min(maxPercent, percent));
 
         // Update split ratio and flex values
-        s2.splitRatio = percent / 100;
-        self.updateBrowserFlex(leftBrowser, rightBrowser, s2.splitRatio);
+        s2.splitRatio =
+          (layout.flexDirection === "row-reverse" ? 100 - percent : percent) /
+          100;
+        self.updateBrowserFlex(s2.leftBrowser, s2.rightBrowser, s2.splitRatio);
       });
     };
 
-    const onMouseUp = () => {
+    const onMouseUp = (event: Event) => {
+      if (!isDragging) return;
+      const mouse = event as MouseEvent;
+      const clicked =
+        event.type === "mouseup" &&
+        mouse.button === 0 &&
+        !moved &&
+        Math.hypot(mouse.clientX - startX, mouse.clientY - startY) < 4;
       // Save the new split ratio to tab data for session restore
       const s = self.stateMap.get(tabID);
       if (s && !s.isCleaningUp) {
         self.updateTabDataForSession(tabID);
       }
       removeOverlay();
+      if (clicked && s && !s.isCleaningUp) {
+        (popup as any).openPopupAtScreen(mouse.screenX, mouse.screenY, false);
+      }
     };
 
     // Track resizer mousedown listener for proper cleanup
