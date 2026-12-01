@@ -1728,11 +1728,12 @@ export class SplitViewFactory {
    * Context-aware: in a reader tab it starts the split view flow immediately;
    * in the library or any other tab it enters the two-step PDF selection flow.
    */
+  private static detachStylePalette?: () => void;
   static registerPromptCommands() {
-    ztoolkit.Prompt.register([
+    const commands: Parameters<typeof ztoolkit.Prompt.register>[0] = [
       {
         id: SPLIT_VIEW_PROMPT_COMMAND_ID,
-        name: getString("splitview-command-label"),
+        name: "分屏阅读器 · Split View Reader",
         label: "Split-View Reader",
         callback: async (prompt) => {
           const win = Zotero.getMainWindow();
@@ -1754,7 +1755,28 @@ export class SplitViewFactory {
           }
         },
       },
-    ]);
+    ];
+    ztoolkit.Prompt.register(commands);
+    // Style 6 owns its own Shift+P palette, separate from the toolkit registry.
+    const win = Zotero.getMainWindow();
+    let registered: typeof ztoolkit.Prompt | undefined;
+    const attach = () => {
+      const manager = (Zotero as any).ZoteroStyle?.data?.ztoolkit?.Prompt;
+      if (!manager || manager === registered || manager === ztoolkit.Prompt)
+        return;
+      manager.register(commands);
+      registered = manager;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.shiftKey && e.key.toLowerCase() === "p") attach();
+    };
+    this.detachStylePalette?.();
+    this.detachStylePalette = () => {
+      win.removeEventListener("keydown", onKey, true);
+      registered?.unregister(SPLIT_VIEW_PROMPT_COMMAND_ID);
+    };
+    win.addEventListener("keydown", onKey, true);
+    attach();
   }
 
   /**
@@ -1762,6 +1784,8 @@ export class SplitViewFactory {
    * This should be called during plugin shutdown.
    */
   static unregisterAll() {
+    this.detachStylePalette?.();
+    this.detachStylePalette = undefined;
     // Save view states for all active split views before cleanup.
     // This ensures PDF page/zoom positions are preserved when Zotero closes.
     for (const [_tabID, state] of this.stateMap.entries()) {
