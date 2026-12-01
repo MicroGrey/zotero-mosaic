@@ -1733,8 +1733,8 @@ export class SplitViewFactory {
     const commands: Parameters<typeof ztoolkit.Prompt.register>[0] = [
       {
         id: SPLIT_VIEW_PROMPT_COMMAND_ID,
-        name: "分屏阅读器 · Split View Reader",
-        label: "Split-View Reader",
+        name: "Mosaic 分屏阅读器 · Split View Reader",
+        label: "Zotero Mosaic",
         callback: async (prompt) => {
           const win = Zotero.getMainWindow();
           const Zotero_Tabs = (win as any).Zotero_Tabs;

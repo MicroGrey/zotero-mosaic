@@ -16,5 +16,6 @@ tsconfig.tsbuildinfo
 .scaffold
 build
 logs
+/*.xpi
 
 AGENTS.md

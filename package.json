@@ -1,10 +1,10 @@
 {
-  "name": "zotero-plugin-template",
+  "name": "zotero-mosaic",
   "type": "module",
-  "version": "1.5.0",
-  "description": "Adds split-view reading for same or different PDFs with optional primary-view action sync",
+  "version": "1.6.13",
+  "description": "VS Code-style PDF reader groups for Zotero: drag, split, merge, and optionally synchronize scrolling",
   "config": {
-    "addonName": "Split-View Reader",
+    "addonName": "Zotero Mosaic",
     "addonID": "zotero-split-view-reader@fuling.lin.at.outlook.com",
     "addonRef": "zotero-split-view-reader",
     "addonInstance": "ZoteroSplitViewReader",
@@ -12,13 +12,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MicroGrey/zotero-split-view-reader.git"
+    "url": "git+https://github.com/MicroGrey/zotero-mosaic.git"
   },
-  "author": "Fuling Lin",
+  "author": "MicroGrey",
   "bugs": {
-    "url": "https://github.com/MicroGrey/zotero-split-view-reader/issues"
+    "url": "https://github.com/MicroGrey/zotero-mosaic/issues"
   },
-  "homepage": "https://github.com/MicroGrey/zotero-split-view-reader#readme",
+  "homepage": "https://github.com/MicroGrey/zotero-mosaic#readme",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",

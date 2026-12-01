@@ -1,4 +1,4 @@
-pref-title = Split-View Reader
+pref-title = Zotero Mosaic
 pref-section-basic = Basic Settings
 pref-default-sync =
     .label = Enable synchronized page navigation by default
@@ -20,4 +20,4 @@ pref-section-appearance = Appearance
 pref-scrollbar-color = Primary view scrollbar color (RGB):
 pref-scrollbar-color-desc = Highlight color for the primary view scrollbar.
 pref-section-about = About
-pref-about-desc = Split-View Reader is a Zotero plugin for convenient split-screen reading with synchronized controls.
+pref-about-desc = Zotero Mosaic is maintained by MicroGrey. Organize native PDF readers into independent tab groups with optional scroll following.

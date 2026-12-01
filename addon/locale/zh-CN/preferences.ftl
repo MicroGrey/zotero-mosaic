@@ -1,4 +1,4 @@
-pref-title = Split-View Reader
+pref-title = Zotero Mosaic
 pref-section-basic = 基础设置
 pref-default-sync =
     .label = 新建分屏时默认开启同步翻页
@@ -20,4 +20,4 @@ pref-section-appearance = 外观设置
 pref-scrollbar-color = 主视图滚动条颜色 (RGB):
 pref-scrollbar-color-desc = 设置主视图滚动条的高亮颜色。
 pref-section-about = 关于
-pref-about-desc = Split-View Reader 是一个便于分屏阅读且带有控制同步功能的 Zotero 插件。
+pref-about-desc = Zotero Mosaic 由 MicroGrey 维护，支持原生 PDF 标签分组、拖动分屏与可选的滚动跟随。

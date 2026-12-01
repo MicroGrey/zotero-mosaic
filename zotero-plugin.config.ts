@@ -7,11 +7,11 @@ export default defineConfig({
   name: pkg.config.addonName,
   id: pkg.config.addonID,
   namespace: pkg.config.addonRef,
-  updateURL: `https://github.com/MicroGrey/zotero-split-view-reader/releases/download/release/${
+  updateURL: `https://github.com/MicroGrey/zotero-mosaic/releases/download/release/${
     pkg.version.includes("-") ? "update-beta.json" : "update.json"
   }`,
   xpiDownloadLink:
-    "https://github.com/MicroGrey/zotero-split-view-reader/releases/download/v{{version}}/{{xpiName}}.xpi",
+    "https://github.com/MicroGrey/zotero-mosaic/releases/download/v{{version}}/{{xpiName}}.xpi",
 
   build: {
     assets: ["addon/**/*.*"],
