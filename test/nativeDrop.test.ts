@@ -150,6 +150,70 @@ describe("native PDF tab drop", function () {
         1,
       );
       assert.lengthOf(doc.querySelectorAll("#tabs-deck > [data-svr-pane]"), 2);
+      const assertPinchWorks = async (id: string, other: string) => {
+        const reader = Zotero.Reader.getByTabID(id) as any;
+        const peer = Zotero.Reader.getByTabID(other) as any;
+        const pdfWindow = reader._internalReader._primaryView._iframeWindow;
+        const viewer = pdfWindow.PDFViewerApplication.pdfViewer;
+        const peerViewer =
+          peer._internalReader._primaryView._iframeWindow.PDFViewerApplication
+            .pdfViewer;
+        assert.isTrue(
+          reader._iframe.docShellIsActive,
+          `visible reader ${id} must not be a background docshell`,
+        );
+        assert.equal(pdfWindow.document.visibilityState, "visible");
+        const scale = viewer.currentScale;
+        const peerScale = peerViewer.currentScale;
+        const app = pdfWindow.PDFViewerApplication;
+        for (let i = 0; i < 25 && app._isScrolling; i++) await pause();
+        // Copy init data into the reader realm; cross-compartment dictionaries
+        // otherwise lose ctrlKey/deltaY and do not represent a pinch gesture.
+        const event = new pdfWindow.WheelEvent(
+          "wheel",
+          Components.utils.cloneInto(
+            {
+              bubbles: true,
+              cancelable: true,
+              ctrlKey: true,
+              deltaY: -2,
+              deltaMode: 0,
+              clientX: 80,
+              clientY: 80,
+            },
+            pdfWindow,
+          ),
+        );
+        assert.isTrue(event.ctrlKey);
+        assert.equal(event.deltaY, -2);
+        viewer.container.dispatchEvent(event);
+        await pause();
+        assert.isAbove(
+          viewer.currentScale,
+          scale,
+          "pinch zoom reaches this pane's PDF.js handler",
+        );
+        assert.equal(
+          peerViewer.currentScale,
+          peerScale,
+          "zoom does not change the other pane",
+        );
+      };
+      await assertPinchWorks(a, b);
+      await assertPinchWorks(b, a);
+      assert.isFalse(
+        (Zotero.Reader.getByTabID(c) as any)._iframe.docShellIsActive,
+        "hidden group tabs stay suspended",
+      );
+      tabs.select(c);
+      await pause();
+      await assertPinchWorks(c, b);
+      await assertPinchWorks(b, c);
+      assert.isFalse(
+        (Zotero.Reader.getByTabID(a) as any)._iframe.docShellIsActive,
+      );
+      tabs.select(a);
+      await pause();
       const resizeSplit = async (dx: number, dy: number) => {
         const divider = doc.querySelector(".svr-divider")!;
         const r = divider.getBoundingClientRect();
@@ -217,6 +281,8 @@ describe("native PDF tab drop", function () {
           );
       }
       assert.isOk(group(1).querySelector(".tab-close"), "native close control");
+      tabs.select(b);
+      await pause();
       const extra = await Zotero.Reader.open(items[1].id, undefined, {
         allowDuplicate: true,
       });

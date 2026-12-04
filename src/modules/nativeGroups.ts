@@ -2,6 +2,7 @@ import { ReaderGroups } from "../utils/readerGroups";
 import { getString } from "../utils/locale";
 import { createGroupTabBars } from "./groupTabBars";
 import { createGroupSync } from "./groupSync";
+import { createGroupActivity } from "./groupActivity";
 
 const windows = new Map<Window, () => void>();
 export function removeNativeGroups(win?: Window) {
@@ -23,6 +24,7 @@ export function installNativeGroups(win: Window) {
       tag,
     ) as HTMLElementTagNameMap[K];
   let model = new ReaderGroups();
+  const groupActivity = createGroupActivity((id) => tabs.selectedID === id);
   const groupSync = createGroupSync();
   const toolbarStyles = new Map<Document, HTMLStyleElement>();
   const syncToolbars = (visible: boolean) => {
@@ -245,6 +247,13 @@ export function installNativeGroups(win: Window) {
       model.active.forEach((id, i) =>
         doc.getElementById(id)?.setAttribute("data-svr-pane", String(i)),
       );
+    groupActivity.update(
+      visible
+        ? model.active
+            .map((id) => Zotero.Reader.getByTabID(id) as any)
+            .filter(Boolean)
+        : [],
+    );
     positionDivider();
   }
   const observer = new win.ResizeObserver(positionDivider);
@@ -567,6 +576,7 @@ export function installNativeGroups(win: Window) {
   );
   windows.set(win, () => {
     disposed = true;
+    groupActivity.destroy();
     groupSync.destroy();
     for (const [d, s] of toolbarStyles) {
       try {
