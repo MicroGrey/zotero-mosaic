@@ -155,18 +155,40 @@ describe("native PDF tab drop", function () {
         const peer = Zotero.Reader.getByTabID(other) as any;
         const pdfWindow = reader._internalReader._primaryView._iframeWindow;
         const viewer = pdfWindow.PDFViewerApplication.pdfViewer;
-        const peerViewer =
-          peer._internalReader._primaryView._iframeWindow.PDFViewerApplication
-            .pdfViewer;
+        const peerApp =
+          peer._internalReader._primaryView._iframeWindow.PDFViewerApplication;
+        const peerViewer = peerApp.pdfViewer;
         assert.isTrue(
           reader._iframe.docShellIsActive,
           `visible reader ${id} must not be a background docshell`,
         );
         assert.equal(pdfWindow.document.visibilityState, "visible");
+        const app = pdfWindow.PDFViewerApplication;
+        // Waking the background docshell asynchronously recalculates page-width
+        // zoom. Sample both baselines only after those layout updates settle.
+        let previous = "",
+          stable = 0;
+        for (let i = 0; i < 50 && stable < 3; i++) {
+          await pause();
+          const current = JSON.stringify([
+            viewer.currentScale,
+            peerViewer.currentScale,
+            viewer.container.clientWidth,
+            peerViewer.container.clientWidth,
+          ]);
+          stable =
+            current === previous && !app._isScrolling && !peerApp._isScrolling
+              ? stable + 1
+              : 0;
+          previous = current;
+        }
+        assert.isAtLeast(
+          stable,
+          3,
+          "both readers finish initial layout before pinch testing",
+        );
         const scale = viewer.currentScale;
         const peerScale = peerViewer.currentScale;
-        const app = pdfWindow.PDFViewerApplication;
-        for (let i = 0; i < 25 && app._isScrolling; i++) await pause();
         // Copy init data into the reader realm; cross-compartment dictionaries
         // otherwise lose ctrlKey/deltaY and do not represent a pinch gesture.
         const event = new pdfWindow.WheelEvent(
