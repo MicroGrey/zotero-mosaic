@@ -1,7 +1,7 @@
 {
   "name": "zotero-mosaic",
   "type": "module",
-  "version": "1.6.13",
+  "version": "1.6.14",
   "description": "VS Code-style PDF reader groups for Zotero: drag, split, merge, and optionally synchronize scrolling",
   "config": {
     "addonName": "Zotero Mosaic",
